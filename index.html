@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1020" />
-  <meta name="description" content="آلة حاسبة علمية احترافية بتصميم Liquid Glass مع محول وحدات وسجل عمليات ودعم PWA." />
-  <title>Liquid Glass Calculator Pro</title>
+  <title>Liquid Glass Calculator — Performance Fixed</title>
 
   <style>
     :root {
@@ -19,10 +18,7 @@
 
       --glass: rgba(255, 255, 255, 0.105);
       --glass-strong: rgba(255, 255, 255, 0.17);
-      --glass-dark: rgba(4, 8, 18, 0.32);
-
       --stroke: rgba(255, 255, 255, 0.26);
-      --stroke-hot: rgba(255, 255, 255, 0.48);
 
       --cyan: #70e7ff;
       --violet: #b59cff;
@@ -34,12 +30,8 @@
 
       --radius-xl: 34px;
       --radius-lg: 26px;
-      --radius-md: 20px;
-      --radius-sm: 15px;
 
-      --shadow-deep: 0 30px 100px rgba(0, 0, 0, 0.48);
-      --shadow-soft: 0 14px 40px rgba(0, 0, 0, 0.24);
-
+      --shadow-deep: 0 24px 70px rgba(0, 0, 0, 0.38);
       --spring: cubic-bezier(.16, 1, .3, 1);
       --snap: cubic-bezier(.2, .9, .2, 1.15);
 
@@ -50,11 +42,10 @@
 
       --key-height: 60px;
 
-      --font-stack:
+      --font:
         -apple-system,
         BlinkMacSystemFont,
         "SF Pro Display",
-        "SF Pro Text",
         "Segoe UI",
         Tahoma,
         Arial,
@@ -74,21 +65,18 @@
     body {
       margin: 0;
       min-height: 100svh;
-      font-family: var(--font-stack);
+      font-family: var(--font);
       color: var(--text);
       overflow-x: hidden;
       display: grid;
       place-items: center;
       padding: clamp(10px, 2.4vw, 30px);
-      background:
-        radial-gradient(circle at var(--mx) var(--my), rgba(112, 231, 255, 0.22), transparent 24%),
-        linear-gradient(135deg, var(--bg-a), var(--bg-b) 48%, var(--bg-c));
+      background: linear-gradient(135deg, var(--bg-a), var(--bg-b) 48%, var(--bg-c));
     }
 
     button,
     input,
-    select,
-    textarea {
+    select {
       font: inherit;
     }
 
@@ -101,8 +89,8 @@
     }
 
     .ambient,
-    .grain,
     .orb-field,
+    .grain,
     .cursor-glow {
       position: fixed;
       inset: 0;
@@ -112,65 +100,41 @@
     .ambient {
       z-index: -5;
       background:
-        radial-gradient(circle at 16% 18%, rgba(181, 156, 255, 0.34), transparent 28%),
-        radial-gradient(circle at 84% 72%, rgba(255, 139, 216, 0.25), transparent 30%),
-        radial-gradient(circle at 50% 110%, rgba(201, 255, 138, 0.14), transparent 34%);
-      animation: ambientShift 20s var(--spring) infinite alternate;
+        radial-gradient(circle at 16% 18%, rgba(181, 156, 255, 0.30), transparent 28%),
+        radial-gradient(circle at 84% 72%, rgba(255, 139, 216, 0.22), transparent 30%),
+        radial-gradient(circle at 50% 110%, rgba(201, 255, 138, 0.12), transparent 34%);
     }
 
     .orb-field {
       z-index: -4;
       overflow: hidden;
+      contain: strict;
     }
 
     .orb-field::before,
     .orb-field::after {
       content: "";
       position: absolute;
-      width: 48vmax;
-      height: 48vmax;
+      width: 44vmax;
+      height: 44vmax;
       border-radius: 999px;
-      filter: blur(46px);
-      opacity: 0.32;
-      mix-blend-mode: screen;
-      animation: orbFloat 24s ease-in-out infinite alternate;
+      opacity: 0.22;
+      will-change: transform;
+      transform: translateZ(0);
+      animation: orbFloat 28s ease-in-out infinite alternate;
     }
 
     .orb-field::before {
       left: -18vmax;
       top: -16vmax;
-      background: conic-gradient(from 90deg, var(--cyan), var(--violet), var(--pink), var(--cyan));
+      background: radial-gradient(circle, var(--cyan), transparent 62%);
     }
 
     .orb-field::after {
       right: -18vmax;
       bottom: -18vmax;
-      background: conic-gradient(from 180deg, var(--lime), var(--cyan), var(--violet), var(--lime));
-      animation-delay: -9s;
-    }
-
-    .grain {
-      z-index: -3;
-      opacity: 0.075;
-      background-image:
-        url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
-    }
-
-    .cursor-glow {
-      z-index: -2;
-      background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.13), transparent 13%);
-    }
-
-    @keyframes ambientShift {
-      from {
-        filter: hue-rotate(0deg) saturate(1);
-        transform: scale(1);
-      }
-
-      to {
-        filter: hue-rotate(24deg) saturate(1.16);
-        transform: scale(1.045);
-      }
+      background: radial-gradient(circle, var(--pink), transparent 62%);
+      animation-delay: -10s;
     }
 
     @keyframes orbFloat {
@@ -179,8 +143,20 @@
       }
 
       to {
-        transform: translate3d(8vmax, 5vmax, 0) rotate(38deg);
+        transform: translate3d(7vmax, 4vmax, 0) rotate(28deg);
       }
+    }
+
+    .grain {
+      z-index: -3;
+      opacity: 0.045;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+    }
+
+    .cursor-glow {
+      z-index: -2;
+      background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.10), transparent 12%);
     }
 
     .app-shell {
@@ -199,10 +175,10 @@
       background: linear-gradient(145deg, var(--glass-strong), var(--glass));
       box-shadow:
         var(--shadow-deep),
-        inset 0 1px 0 rgba(255,255,255,.34),
-        inset 0 -1px 0 rgba(255,255,255,.08);
-      backdrop-filter: blur(30px) saturate(1.55);
-      -webkit-backdrop-filter: blur(30px) saturate(1.55);
+        inset 0 1px 0 rgba(255,255,255,.30);
+      backdrop-filter: blur(18px) saturate(1.35);
+      -webkit-backdrop-filter: blur(18px) saturate(1.35);
+      contain: layout paint;
     }
 
     .glass::before {
@@ -212,10 +188,9 @@
       pointer-events: none;
       border-radius: inherit;
       background:
-        radial-gradient(circle at var(--local-x) var(--local-y), rgba(255,255,255,.38), transparent 18%),
-        linear-gradient(120deg, rgba(255,255,255,.32), transparent 34%, rgba(255,255,255,.08) 62%, transparent);
-      opacity: .74;
-      mask-image: linear-gradient(#000, transparent 76%);
+        radial-gradient(circle at var(--local-x) var(--local-y), rgba(255,255,255,.28), transparent 18%),
+        linear-gradient(120deg, rgba(255,255,255,.24), transparent 36%, rgba(255,255,255,.06) 64%, transparent);
+      opacity: 0.65;
     }
 
     .calculator-card {
@@ -247,10 +222,7 @@
       place-items: center;
       border-radius: 17px;
       border: 1px solid rgba(255,255,255,.34);
-      background: linear-gradient(145deg, rgba(112,231,255,.38), rgba(181,156,255,.28));
-      box-shadow:
-        inset 0 1px 8px rgba(255,255,255,.25),
-        0 10px 26px rgba(0,0,0,.16);
+      background: linear-gradient(145deg, rgba(112,231,255,.34), rgba(181,156,255,.24));
       font-size: 22px;
     }
 
@@ -258,7 +230,6 @@
       margin: 0;
       font-size: 18px;
       line-height: 1.15;
-      letter-spacing: .15px;
       font-weight: 900;
       white-space: nowrap;
     }
@@ -287,22 +258,19 @@
       padding: 9px 12px;
       color: var(--text);
       background: rgba(255,255,255,.105);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       cursor: pointer;
       font-weight: 800;
       transition:
-        transform .24s var(--spring),
-        background .24s var(--spring),
-        border-color .24s var(--spring);
+        transform .18s var(--spring),
+        background .18s var(--spring),
+        border-color .18s var(--spring);
     }
 
     .chip:hover,
     .mini-btn:hover,
     .tab:hover {
       transform: translateY(-1px);
-      background: rgba(255,255,255,.18);
-      border-color: rgba(255,255,255,.34);
+      background: rgba(255,255,255,.17);
     }
 
     .chip:active,
@@ -313,8 +281,8 @@
 
     .chip.active,
     .tab.active {
-      background: linear-gradient(135deg, rgba(112,231,255,.32), rgba(181,156,255,.26));
-      border-color: rgba(255,255,255,.44);
+      background: linear-gradient(135deg, rgba(112,231,255,.30), rgba(181,156,255,.24));
+      border-color: rgba(255,255,255,.42);
     }
 
     .screen {
@@ -326,9 +294,7 @@
       border-radius: var(--radius-lg);
       border: 1px solid rgba(255,255,255,.22);
       background: linear-gradient(145deg, rgba(0,0,0,.22), rgba(255,255,255,.08));
-      box-shadow:
-        inset 0 1px 18px rgba(255,255,255,.08),
-        0 12px 34px rgba(0,0,0,.16);
+      box-shadow: inset 0 1px 14px rgba(255,255,255,.07);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -355,7 +321,7 @@
       height: 7px;
       border-radius: 99px;
       background: var(--ok);
-      box-shadow: 0 0 16px var(--ok);
+      box-shadow: 0 0 12px var(--ok);
     }
 
     .expression {
@@ -398,6 +364,19 @@
       line-height: 1.55;
     }
 
+    .kbd {
+      display: inline-grid;
+      place-items: center;
+      min-width: 22px;
+      padding: 2px 6px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      color: var(--muted);
+      font-size: 11px;
+      direction: ltr;
+    }
+
     .tabs {
       position: relative;
       z-index: 1;
@@ -415,19 +394,6 @@
 
     .panel.active {
       display: block;
-      animation: panelIn .34s var(--spring);
-    }
-
-    @keyframes panelIn {
-      from {
-        opacity: 0;
-        transform: translateY(8px) scale(.985);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
     }
 
     .keys {
@@ -449,22 +415,20 @@
       border: 1px solid rgba(255,255,255,.22);
       border-radius: 22px;
       color: var(--text);
-      background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.075));
+      background: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.07));
       box-shadow:
-        0 10px 24px rgba(0,0,0,.18),
-        inset 0 1px 0 rgba(255,255,255,.32);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+        0 8px 18px rgba(0,0,0,.16),
+        inset 0 1px 0 rgba(255,255,255,.28);
       cursor: pointer;
       font-size: 20px;
       font-weight: 900;
       user-select: none;
       touch-action: manipulation;
       transition:
-        transform .18s var(--snap),
-        border-radius .18s var(--spring),
-        background .25s var(--spring),
-        border-color .25s var(--spring);
+        transform .14s var(--snap),
+        border-radius .14s var(--spring),
+        background .18s var(--spring);
+      contain: layout paint;
     }
 
     .key::before {
@@ -473,8 +437,8 @@
       inset: 0;
       z-index: -1;
       opacity: 0;
-      background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,.45), transparent 34%);
-      transition: opacity .2s;
+      background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,.36), transparent 34%);
+      transition: opacity .16s;
     }
 
     .key:hover::before {
@@ -483,21 +447,21 @@
 
     .key:active,
     .key.squish {
-      transform: scale(.92, .86);
-      border-radius: 29px;
+      transform: scale(.94, .89);
+      border-radius: 28px;
     }
 
     .key.op {
-      background: linear-gradient(145deg, rgba(112,231,255,.24), rgba(181,156,255,.13));
+      background: linear-gradient(145deg, rgba(112,231,255,.22), rgba(181,156,255,.12));
     }
 
     .key.equal {
       color: #06111c;
-      background: linear-gradient(145deg, rgba(201,255,138,.42), rgba(112,231,255,.24));
+      background: linear-gradient(145deg, rgba(201,255,138,.40), rgba(112,231,255,.22));
     }
 
     .key.danger {
-      background: linear-gradient(145deg, rgba(255,109,143,.28), rgba(255,255,255,.08));
+      background: linear-gradient(145deg, rgba(255,109,143,.25), rgba(255,255,255,.08));
     }
 
     .key.small {
@@ -511,14 +475,13 @@
       border-radius: 50%;
       transform: translate(-50%, -50%) scale(0);
       pointer-events: none;
-      background: rgba(255,255,255,.42);
-      animation: ripple .62s ease-out forwards;
-      mix-blend-mode: screen;
+      background: rgba(255,255,255,.34);
+      animation: ripple .48s ease-out forwards;
     }
 
     @keyframes ripple {
       to {
-        transform: translate(-50%, -50%) scale(3.4);
+        transform: translate(-50%, -50%) scale(2.7);
         opacity: 0;
       }
     }
@@ -575,9 +538,8 @@
       padding: 10px;
       background: rgba(255,255,255,.075);
       transition:
-        transform .2s var(--spring),
-        background .2s var(--spring),
-        border-color .2s var(--spring);
+        transform .16s var(--spring),
+        background .16s var(--spring);
     }
 
     .hist-item {
@@ -590,8 +552,7 @@
     .formula-item:hover,
     .memory-item:hover {
       transform: translateX(-2px);
-      background: rgba(255,255,255,.14);
-      border-color: rgba(255,255,255,.26);
+      background: rgba(255,255,255,.13);
     }
 
     .hist-exp {
@@ -633,8 +594,7 @@
     }
 
     input,
-    select,
-    textarea {
+    select {
       width: 100%;
       border: 1px solid rgba(255,255,255,.22);
       border-radius: 18px;
@@ -642,15 +602,6 @@
       outline: none;
       color: var(--text);
       background: rgba(255,255,255,.10);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-
-    textarea {
-      min-height: 90px;
-      resize: vertical;
-      direction: ltr;
-      text-align: left;
     }
 
     select option {
@@ -713,14 +664,12 @@
       padding: 12px 16px;
       border-radius: 999px;
       color: var(--text);
-      background: rgba(10,14,28,.72);
+      background: rgba(10,14,28,.78);
       border: 1px solid rgba(255,255,255,.22);
       box-shadow: var(--shadow-deep);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       transition:
-        opacity .25s var(--spring),
-        transform .25s var(--spring);
+        opacity .2s var(--spring),
+        transform .2s var(--spring);
     }
 
     .toast.show {
@@ -728,17 +677,30 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    .kbd {
-      display: inline-grid;
-      place-items: center;
-      min-width: 22px;
-      padding: 2px 6px;
-      border-radius: 7px;
-      border: 1px solid rgba(255,255,255,.18);
-      background: rgba(255,255,255,.08);
-      color: var(--muted);
-      font-size: 11px;
-      direction: ltr;
+    body.perf-lite .glass,
+    body.perf-lite .screen,
+    body.perf-lite .key {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    body.perf-lite .orb-field,
+    body.perf-lite .cursor-glow,
+    body.perf-lite .grain {
+      display: none;
+    }
+
+    body.perf-lite .glass::before {
+      opacity: .35;
+    }
+
+    body.perf-lite .key {
+      box-shadow: 0 4px 10px rgba(0,0,0,.14);
+    }
+
+    body.perf-lite * {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
     }
 
     @media (max-width: 940px) {
@@ -832,10 +794,10 @@
 </head>
 
 <body>
-  <div class="ambient" aria-hidden="true"></div>
-  <div class="orb-field" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="ambient"></div>
+  <div class="orb-field"></div>
+  <div class="grain"></div>
+  <div class="cursor-glow"></div>
 
   <main class="app-shell">
     <section class="calculator-card glass" id="calcGlass">
@@ -844,14 +806,14 @@
           <div class="brand-mark">✦</div>
           <div>
             <h1>Liquid Glass Calculator</h1>
-            <p>علمية · محوّل وحدات · سجل · PWA</p>
+            <p>نسخة محسّنة ضد اللاغ</p>
           </div>
         </div>
 
         <div class="header-actions">
           <button class="chip active" id="angleBtn">DEG</button>
           <button class="chip active" id="soundBtn">🔊</button>
-          <button class="chip" id="installBtn" hidden>تثبيت</button>
+          <button class="chip" id="perfBtn">أداء</button>
         </div>
       </header>
 
@@ -864,24 +826,13 @@
           <span id="netLabel">جاهز</span>
         </div>
 
-        <div
-          id="expr"
-          class="expression"
-          contenteditable="true"
-          spellcheck="false"
-          inputmode="decimal"
-          aria-label="المعادلة"
-        ></div>
-
+        <div id="expr" class="expression" contenteditable="true" spellcheck="false" inputmode="decimal"></div>
         <div id="preview" class="preview">0</div>
 
         <div class="hint">
           يدعم: sin cos tan asin acos atan log ln sqrt abs pow factorial π e.
-          اختصارات:
-          <span class="kbd">Enter</span>
-          للحساب،
-          <span class="kbd">Esc</span>
-          للمسح.
+          <span class="kbd">Enter</span> للحساب،
+          <span class="kbd">Esc</span> للمسح.
         </div>
       </section>
 
@@ -990,14 +941,14 @@
       const toastEl = $("#toast");
 
       const state = {
-        angleMode: localStorage.getItem("lg_angle") || "DEG",
-        soundOn: localStorage.getItem("lg_sound") !== "off",
-        precision: Number(localStorage.getItem("lg_precision") || 14),
-        history: readJSON("lg_history", []),
-        memory: readJSON("lg_memory", []),
-        lastResult: localStorage.getItem("lg_last") || "0",
+        angleMode: localStorage.getItem("lgfix_angle") || "DEG",
+        soundOn: localStorage.getItem("lgfix_sound") !== "off",
+        precision: Number(localStorage.getItem("lgfix_precision") || 14),
+        history: readJSON("lgfix_history", []),
+        memory: readJSON("lgfix_memory", []),
+        lastResult: localStorage.getItem("lgfix_last") || "0",
         audioCtx: null,
-        deferredPrompt: null
+        perfLite: localStorage.getItem("lgfix_perf") === "lite"
       };
 
       function readJSON(key, fallback) {
@@ -1028,9 +979,10 @@
         toastEl.classList.add("show");
 
         clearTimeout(toast.timer);
+
         toast.timer = setTimeout(() => {
           toastEl.classList.remove("show");
-        }, 1700);
+        }, 1500);
       }
 
       function getExpr() {
@@ -1040,7 +992,7 @@
       function setExpr(value) {
         exprEl.textContent = value;
         placeCaretEnd();
-        updatePreview();
+        schedulePreview();
       }
 
       function placeCaretEnd() {
@@ -1056,13 +1008,11 @@
       }
 
       function insertText(value) {
-        const map = {
+        value = ({
           "×": "*",
           "÷": "/",
           "−": "-"
-        };
-
-        value = map[value] || value;
+        })[value] || value;
 
         const selection = window.getSelection();
 
@@ -1082,7 +1032,7 @@
           placeCaretEnd();
         }
 
-        updatePreview();
+        schedulePreview();
       }
 
       function tapSound() {
@@ -1098,18 +1048,18 @@
           oscillator.frequency.value = 520;
 
           gain.gain.setValueAtTime(0.0001, state.audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.035, state.audioCtx.currentTime + 0.008);
-          gain.gain.exponentialRampToValueAtTime(0.0001, state.audioCtx.currentTime + 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.025, state.audioCtx.currentTime + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.0001, state.audioCtx.currentTime + 0.045);
 
           oscillator.connect(gain).connect(state.audioCtx.destination);
           oscillator.start();
-          oscillator.stop(state.audioCtx.currentTime + 0.06);
-        } catch {
-          /* الصوت اختياري */
-        }
+          oscillator.stop(state.audioCtx.currentTime + 0.05);
+        } catch {}
       }
 
       function ripple(element, event) {
+        if (state.perfLite) return;
+
         const rect = element.getBoundingClientRect();
         const size = Math.max(rect.width, rect.height);
         const span = document.createElement("span");
@@ -1124,7 +1074,7 @@
 
         setTimeout(() => {
           span.remove();
-        }, 650);
+        }, 520);
       }
 
       function squish(element) {
@@ -1132,7 +1082,7 @@
 
         setTimeout(() => {
           element.classList.remove("squish");
-        }, 160);
+        }, 130);
       }
 
       function makeKey(config) {
@@ -1152,7 +1102,7 @@
           ripple(button, event);
           squish(button);
           tapSound();
-        });
+        }, { passive: true });
 
         button.addEventListener("click", () => {
           handleAction(action);
@@ -1646,6 +1596,13 @@
         return Number(number.toPrecision(state.precision)).toString();
       }
 
+      let previewRAF = 0;
+
+      function schedulePreview() {
+        cancelAnimationFrame(previewRAF);
+        previewRAF = requestAnimationFrame(updatePreview);
+      }
+
       function updatePreview() {
         const source = getExpr();
 
@@ -1672,7 +1629,7 @@
           const result = evaluate(source);
 
           state.lastResult = formatNumber(result);
-          localStorage.setItem("lg_last", state.lastResult);
+          localStorage.setItem("lgfix_last", state.lastResult);
 
           previewEl.classList.remove("error");
           previewEl.textContent = "= " + state.lastResult;
@@ -1685,7 +1642,7 @@
             });
 
             state.history = state.history.slice(0, 100);
-            writeJSON("lg_history", state.history);
+            writeJSON("lgfix_history", state.history);
 
             renderHistory();
             setExpr(state.lastResult);
@@ -1703,7 +1660,7 @@
         }
       }
 
-      exprEl.addEventListener("input", updatePreview);
+      exprEl.addEventListener("input", schedulePreview);
 
       exprEl.addEventListener("keydown", event => {
         if (event.key === "Enter") {
@@ -1741,10 +1698,10 @@
 
       $("#angleBtn").addEventListener("click", () => {
         state.angleMode = state.angleMode === "DEG" ? "RAD" : "DEG";
-        localStorage.setItem("lg_angle", state.angleMode);
+        localStorage.setItem("lgfix_angle", state.angleMode);
         $("#angleBtn").textContent = state.angleMode;
 
-        updatePreview();
+        schedulePreview();
         toast("الزوايا: " + state.angleMode);
       });
 
@@ -1753,12 +1710,25 @@
 
       $("#soundBtn").addEventListener("click", () => {
         state.soundOn = !state.soundOn;
-        localStorage.setItem("lg_sound", state.soundOn ? "on" : "off");
+        localStorage.setItem("lgfix_sound", state.soundOn ? "on" : "off");
 
         $("#soundBtn").classList.toggle("active", state.soundOn);
         $("#soundBtn").textContent = state.soundOn ? "🔊" : "🔇";
 
         toast(state.soundOn ? "صوت اللمس مفعّل" : "تم كتم الصوت");
+      });
+
+      function applyPerf() {
+        document.body.classList.toggle("perf-lite", state.perfLite);
+        $("#perfBtn").classList.toggle("active", state.perfLite);
+        $("#perfBtn").textContent = state.perfLite ? "خفيف" : "أداء";
+        localStorage.setItem("lgfix_perf", state.perfLite ? "lite" : "full");
+      }
+
+      $("#perfBtn").addEventListener("click", () => {
+        state.perfLite = !state.perfLite;
+        applyPerf();
+        toast(state.perfLite ? "تم تفعيل الوضع الخفيف" : "تم تفعيل الزجاج الكامل");
       });
 
       function renderHistory() {
@@ -1769,6 +1739,8 @@
           list.innerHTML = '<div class="empty-state">لا توجد عمليات بعد. اضغط = لحفظ أول نتيجة.</div>';
           return;
         }
+
+        const fragment = document.createDocumentFragment();
 
         state.history.forEach(item => {
           const row = document.createElement("div");
@@ -1791,8 +1763,10 @@
             copyText(item.result);
           });
 
-          list.appendChild(row);
+          fragment.appendChild(row);
         });
+
+        list.appendChild(fragment);
       }
 
       async function copyText(text) {
@@ -1806,7 +1780,7 @@
 
       $("#clearHistory").addEventListener("click", () => {
         state.history = [];
-        localStorage.removeItem("lg_history");
+        localStorage.removeItem("lgfix_history");
 
         renderHistory();
         toast("تم مسح السجل");
@@ -1841,6 +1815,8 @@
         const list = $("#formulaList");
         list.innerHTML = "";
 
+        const fragment = document.createDocumentFragment();
+
         formulas.forEach(([name, code]) => {
           const row = document.createElement("div");
 
@@ -1862,8 +1838,10 @@
           });
 
           row.appendChild(button);
-          list.appendChild(row);
+          fragment.appendChild(row);
         });
+
+        list.appendChild(fragment);
       }
 
       $("#insertPi").addEventListener("click", () => {
@@ -1882,6 +1860,8 @@
           list.innerHTML = '<div class="empty-state">اضغط M+ لحفظ النتيجة الحالية في الذاكرة.</div>';
           return;
         }
+
+        const fragment = document.createDocumentFragment();
 
         state.memory.forEach((value, index) => {
           const row = document.createElement("div");
@@ -1906,14 +1886,16 @@
 
           del.addEventListener("click", () => {
             state.memory.splice(index, 1);
-            writeJSON("lg_memory", state.memory);
+            writeJSON("lgfix_memory", state.memory);
             renderMemory();
           });
 
           row.appendChild(use);
           row.appendChild(del);
-          list.appendChild(row);
+          fragment.appendChild(row);
         });
+
+        list.appendChild(fragment);
       }
 
       $("#memAdd").addEventListener("click", () => {
@@ -1927,14 +1909,15 @@
         state.memory.unshift(value || state.lastResult);
         state.memory = state.memory.slice(0, 30);
 
-        writeJSON("lg_memory", state.memory);
+        writeJSON("lgfix_memory", state.memory);
         renderMemory();
         toast("تم الحفظ في الذاكرة");
       });
 
       $("#memClear").addEventListener("click", () => {
         state.memory = [];
-        writeJSON("lg_memory", state.memory);
+        writeJSON("lgfix_memory", state.memory);
+
         renderMemory();
         toast("تم مسح الذاكرة");
       });
@@ -2108,20 +2091,21 @@
 
       $("#precisionSelect").addEventListener("change", event => {
         state.precision = Number(event.target.value);
-        localStorage.setItem("lg_precision", String(state.precision));
+        localStorage.setItem("lgfix_precision", String(state.precision));
 
-        updatePreview();
+        schedulePreview();
         convert();
         toast("تم تحديث دقة العرض");
       });
 
       $("#densityRange").addEventListener("input", event => {
         const value = Number(event.target.value);
+
         document.documentElement.style.setProperty("--key-height", 60 * value + "px");
-        localStorage.setItem("lg_density", String(value));
+        localStorage.setItem("lgfix_density", String(value));
       });
 
-      const savedDensity = Number(localStorage.getItem("lg_density") || 1);
+      const savedDensity = Number(localStorage.getItem("lgfix_density") || 1);
       $("#densityRange").value = String(savedDensity);
       document.documentElement.style.setProperty("--key-height", 60 * savedDensity + "px");
 
@@ -2137,157 +2121,51 @@
         copyText(JSON.stringify(data, null, 2));
       });
 
+      let pointerRAF = 0;
+      let lastPointer = null;
+
       document.addEventListener("pointermove", event => {
-        document.documentElement.style.setProperty("--mx", event.clientX + "px");
-        document.documentElement.style.setProperty("--my", event.clientY + "px");
+        if (state.perfLite) return;
 
-        const glass = $("#calcGlass");
-        const rect = glass.getBoundingClientRect();
+        lastPointer = {
+          x: event.clientX,
+          y: event.clientY
+        };
 
-        glass.style.setProperty("--local-x", ((event.clientX - rect.left) / rect.width * 100) + "%");
-        glass.style.setProperty("--local-y", ((event.clientY - rect.top) / rect.height * 100) + "%");
+        if (pointerRAF) return;
+
+        pointerRAF = requestAnimationFrame(() => {
+          pointerRAF = 0;
+
+          if (!lastPointer) return;
+
+          document.documentElement.style.setProperty("--mx", lastPointer.x + "px");
+          document.documentElement.style.setProperty("--my", lastPointer.y + "px");
+
+          const glass = $("#calcGlass");
+          const rect = glass.getBoundingClientRect();
+
+          glass.style.setProperty("--local-x", ((lastPointer.x - rect.left) / rect.width * 100) + "%");
+          glass.style.setProperty("--local-y", ((lastPointer.y - rect.top) / rect.height * 100) + "%");
+        });
       }, { passive: true });
 
       function updateNetworkLabel() {
         $("#netLabel").textContent = navigator.onLine
-          ? "متصل · جاهز للأوفلاين"
+          ? "متصل"
           : "أوفلاين";
       }
 
       addEventListener("online", updateNetworkLabel);
       addEventListener("offline", updateNetworkLabel);
 
-      addEventListener("beforeinstallprompt", event => {
-        event.preventDefault();
-        state.deferredPrompt = event;
-        $("#installBtn").hidden = false;
-      });
-
-      $("#installBtn").addEventListener("click", async () => {
-        if (state.deferredPrompt) {
-          state.deferredPrompt.prompt();
-          state.deferredPrompt = null;
-          $("#installBtn").hidden = true;
-        }
-      });
-
-      function setupEmbeddedPWA() {
-        const iconSvg = `
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-            <defs>
-              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                <stop stop-color="#70e7ff"/>
-                <stop offset=".5" stop-color="#b59cff"/>
-                <stop offset="1" stop-color="#ff8bd8"/>
-              </linearGradient>
-            </defs>
-            <rect width="512" height="512" rx="116" fill="#070a14"/>
-            <rect x="78" y="66" width="356" height="380" rx="84" fill="url(#g)" opacity=".38"/>
-            <rect x="112" y="108" width="288" height="92" rx="32" fill="#06111c" opacity=".55"/>
-            <g fill="white" opacity=".86">
-              <rect x="122" y="238" width="72" height="62" rx="22"/>
-              <rect x="220" y="238" width="72" height="62" rx="22"/>
-              <rect x="318" y="238" width="72" height="62" rx="22"/>
-              <rect x="122" y="326" width="72" height="62" rx="22"/>
-              <rect x="220" y="326" width="72" height="62" rx="22"/>
-              <rect x="318" y="326" width="72" height="62" rx="22" fill="#c9ff8a"/>
-            </g>
-          </svg>
-        `;
-
-        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
-
-        const manifest = {
-          name: "Liquid Glass Calculator Pro",
-          short_name: "GlassCalc",
-          description: "آلة حاسبة علمية ومحول وحدات بتصميم زجاجي سائل.",
-          start_url: location.href.split("#")[0],
-          scope: "./",
-          display: "standalone",
-          background_color: "#070a14",
-          theme_color: "#0b1020",
-          dir: "rtl",
-          lang: "ar",
-          icons: [
-            {
-              src: iconUrl,
-              sizes: "any",
-              type: "image/svg+xml",
-              purpose: "any maskable"
-            }
-          ]
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifest)], {
-          type: "application/manifest+json"
-        });
-
-        const link = document.createElement("link");
-        link.rel = "manifest";
-        link.href = URL.createObjectURL(manifestBlob);
-        document.head.appendChild(link);
-
-        if ("serviceWorker" in navigator && location.protocol !== "file:") {
-          const swCode = `
-            const CACHE = "liquid-glass-single-file-v1";
-
-            self.addEventListener("install", event => {
-              event.waitUntil(
-                caches.open(CACHE)
-                  .then(cache => cache.addAll(["./"]))
-                  .then(() => self.skipWaiting())
-              );
-            });
-
-            self.addEventListener("activate", event => {
-              event.waitUntil(
-                caches.keys()
-                  .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-                  .then(() => self.clients.claim())
-              );
-            });
-
-            self.addEventListener("fetch", event => {
-              if (event.request.method !== "GET") return;
-
-              event.respondWith(
-                caches.match(event.request).then(cached => {
-                  return cached || fetch(event.request).then(response => {
-                    const copy = response.clone();
-
-                    caches.open(CACHE)
-                      .then(cache => cache.put(event.request, copy))
-                      .catch(() => {});
-
-                    return response;
-                  }).catch(() => caches.match("./"));
-                })
-              );
-            });
-          `;
-
-          const swBlob = new Blob([swCode], {
-            type: "text/javascript"
-          });
-
-          const swUrl = URL.createObjectURL(swBlob);
-
-          navigator.serviceWorker.register(swUrl).catch(() => {
-            /*
-              بعض المتصفحات تمنع تسجيل Service Worker من Blob.
-              لو أردت دعماً مضموناً 100%، انقل نفس كود swCode إلى ملف sw.js بجانب index.html.
-            */
-          });
-        }
-      }
-
       function boot() {
+        applyPerf();
         renderHistory();
         renderFormulas();
         renderMemory();
         fillUnits();
         updateNetworkLabel();
-        setupEmbeddedPWA();
         updatePreview();
       }
 
