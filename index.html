@@ -1,0 +1,2298 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="آلة حاسبة علمية احترافية بتصميم Liquid Glass مع محول وحدات وسجل عمليات ودعم PWA." />
+  <title>Liquid Glass Calculator Pro</title>
+
+  <style>
+    :root {
+      --bg-a: #070a14;
+      --bg-b: #101936;
+      --bg-c: #180d2f;
+
+      --text: #f7fbff;
+      --muted: rgba(247, 251, 255, 0.68);
+      --soft: rgba(247, 251, 255, 0.42);
+
+      --glass: rgba(255, 255, 255, 0.105);
+      --glass-strong: rgba(255, 255, 255, 0.17);
+      --glass-dark: rgba(4, 8, 18, 0.32);
+
+      --stroke: rgba(255, 255, 255, 0.26);
+      --stroke-hot: rgba(255, 255, 255, 0.48);
+
+      --cyan: #70e7ff;
+      --violet: #b59cff;
+      --pink: #ff8bd8;
+      --lime: #c9ff8a;
+      --amber: #ffd37a;
+      --danger: #ff6d8f;
+      --ok: #8affc1;
+
+      --radius-xl: 34px;
+      --radius-lg: 26px;
+      --radius-md: 20px;
+      --radius-sm: 15px;
+
+      --shadow-deep: 0 30px 100px rgba(0, 0, 0, 0.48);
+      --shadow-soft: 0 14px 40px rgba(0, 0, 0, 0.24);
+
+      --spring: cubic-bezier(.16, 1, .3, 1);
+      --snap: cubic-bezier(.2, .9, .2, 1.15);
+
+      --mx: 50vw;
+      --my: 20vh;
+      --local-x: 50%;
+      --local-y: 20%;
+
+      --key-height: 60px;
+
+      --font-stack:
+        -apple-system,
+        BlinkMacSystemFont,
+        "SF Pro Display",
+        "SF Pro Text",
+        "Segoe UI",
+        Tahoma,
+        Arial,
+        sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg-a);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      font-family: var(--font-stack);
+      color: var(--text);
+      overflow-x: hidden;
+      display: grid;
+      place-items: center;
+      padding: clamp(10px, 2.4vw, 30px);
+      background:
+        radial-gradient(circle at var(--mx) var(--my), rgba(112, 231, 255, 0.22), transparent 24%),
+        linear-gradient(135deg, var(--bg-a), var(--bg-b) 48%, var(--bg-c));
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    ::selection {
+      background: rgba(112, 231, 255, 0.35);
+    }
+
+    .ambient,
+    .grain,
+    .orb-field,
+    .cursor-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .ambient {
+      z-index: -5;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(181, 156, 255, 0.34), transparent 28%),
+        radial-gradient(circle at 84% 72%, rgba(255, 139, 216, 0.25), transparent 30%),
+        radial-gradient(circle at 50% 110%, rgba(201, 255, 138, 0.14), transparent 34%);
+      animation: ambientShift 20s var(--spring) infinite alternate;
+    }
+
+    .orb-field {
+      z-index: -4;
+      overflow: hidden;
+    }
+
+    .orb-field::before,
+    .orb-field::after {
+      content: "";
+      position: absolute;
+      width: 48vmax;
+      height: 48vmax;
+      border-radius: 999px;
+      filter: blur(46px);
+      opacity: 0.32;
+      mix-blend-mode: screen;
+      animation: orbFloat 24s ease-in-out infinite alternate;
+    }
+
+    .orb-field::before {
+      left: -18vmax;
+      top: -16vmax;
+      background: conic-gradient(from 90deg, var(--cyan), var(--violet), var(--pink), var(--cyan));
+    }
+
+    .orb-field::after {
+      right: -18vmax;
+      bottom: -18vmax;
+      background: conic-gradient(from 180deg, var(--lime), var(--cyan), var(--violet), var(--lime));
+      animation-delay: -9s;
+    }
+
+    .grain {
+      z-index: -3;
+      opacity: 0.075;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+    }
+
+    .cursor-glow {
+      z-index: -2;
+      background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.13), transparent 13%);
+    }
+
+    @keyframes ambientShift {
+      from {
+        filter: hue-rotate(0deg) saturate(1);
+        transform: scale(1);
+      }
+
+      to {
+        filter: hue-rotate(24deg) saturate(1.16);
+        transform: scale(1.045);
+      }
+    }
+
+    @keyframes orbFloat {
+      from {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+
+      to {
+        transform: translate3d(8vmax, 5vmax, 0) rotate(38deg);
+      }
+    }
+
+    .app-shell {
+      width: min(1240px, 100%);
+      display: grid;
+      grid-template-columns: minmax(350px, 540px) minmax(320px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .glass {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-xl);
+      background: linear-gradient(145deg, var(--glass-strong), var(--glass));
+      box-shadow:
+        var(--shadow-deep),
+        inset 0 1px 0 rgba(255,255,255,.34),
+        inset 0 -1px 0 rgba(255,255,255,.08);
+      backdrop-filter: blur(30px) saturate(1.55);
+      -webkit-backdrop-filter: blur(30px) saturate(1.55);
+    }
+
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      border-radius: inherit;
+      background:
+        radial-gradient(circle at var(--local-x) var(--local-y), rgba(255,255,255,.38), transparent 18%),
+        linear-gradient(120deg, rgba(255,255,255,.32), transparent 34%, rgba(255,255,255,.08) 62%, transparent);
+      opacity: .74;
+      mask-image: linear-gradient(#000, transparent 76%);
+    }
+
+    .calculator-card {
+      padding: 18px;
+    }
+
+    .app-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 17px;
+      border: 1px solid rgba(255,255,255,.34);
+      background: linear-gradient(145deg, rgba(112,231,255,.38), rgba(181,156,255,.28));
+      box-shadow:
+        inset 0 1px 8px rgba(255,255,255,.25),
+        0 10px 26px rgba(0,0,0,.16);
+      font-size: 22px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.15;
+      letter-spacing: .15px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .chip,
+    .mini-btn,
+    .tab {
+      position: relative;
+      z-index: 1;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 999px;
+      padding: 9px 12px;
+      color: var(--text);
+      background: rgba(255,255,255,.105);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      cursor: pointer;
+      font-weight: 800;
+      transition:
+        transform .24s var(--spring),
+        background .24s var(--spring),
+        border-color .24s var(--spring);
+    }
+
+    .chip:hover,
+    .mini-btn:hover,
+    .tab:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.18);
+      border-color: rgba(255,255,255,.34);
+    }
+
+    .chip:active,
+    .mini-btn:active,
+    .tab:active {
+      transform: scale(.96);
+    }
+
+    .chip.active,
+    .tab.active {
+      background: linear-gradient(135deg, rgba(112,231,255,.32), rgba(181,156,255,.26));
+      border-color: rgba(255,255,255,.44);
+    }
+
+    .screen {
+      position: relative;
+      z-index: 1;
+      min-height: 184px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255,255,255,.22);
+      background: linear-gradient(145deg, rgba(0,0,0,.22), rgba(255,255,255,.08));
+      box-shadow:
+        inset 0 1px 18px rgba(255,255,255,.08),
+        0 12px 34px rgba(0,0,0,.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: var(--ok);
+      box-shadow: 0 0 16px var(--ok);
+    }
+
+    .expression {
+      direction: ltr;
+      text-align: left;
+      min-height: 46px;
+      outline: none;
+      word-break: break-all;
+      font-size: clamp(25px, 5vw, 40px);
+      line-height: 1.22;
+      letter-spacing: -.6px;
+      font-weight: 850;
+      caret-color: var(--cyan);
+    }
+
+    .expression:empty::before {
+      content: "اكتب معادلة… مثال: sin(30)+sqrt(144)";
+      color: var(--soft);
+      font-size: 19px;
+      direction: rtl;
+      letter-spacing: 0;
+    }
+
+    .preview {
+      direction: ltr;
+      text-align: left;
+      min-height: 34px;
+      color: var(--ok);
+      font-size: clamp(18px, 4vw, 29px);
+      font-weight: 900;
+    }
+
+    .preview.error {
+      color: var(--danger);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .tabs {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel {
+      display: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel.active {
+      display: block;
+      animation: panelIn .34s var(--spring);
+    }
+
+    @keyframes panelIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(.985);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .sci-keys {
+      grid-template-columns: repeat(5, 1fr);
+      margin-bottom: 10px;
+    }
+
+    .key {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: var(--key-height);
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 22px;
+      color: var(--text);
+      background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.075));
+      box-shadow:
+        0 10px 24px rgba(0,0,0,.18),
+        inset 0 1px 0 rgba(255,255,255,.32);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 900;
+      user-select: none;
+      touch-action: manipulation;
+      transition:
+        transform .18s var(--snap),
+        border-radius .18s var(--spring),
+        background .25s var(--spring),
+        border-color .25s var(--spring);
+    }
+
+    .key::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: 0;
+      background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,.45), transparent 34%);
+      transition: opacity .2s;
+    }
+
+    .key:hover::before {
+      opacity: 1;
+    }
+
+    .key:active,
+    .key.squish {
+      transform: scale(.92, .86);
+      border-radius: 29px;
+    }
+
+    .key.op {
+      background: linear-gradient(145deg, rgba(112,231,255,.24), rgba(181,156,255,.13));
+    }
+
+    .key.equal {
+      color: #06111c;
+      background: linear-gradient(145deg, rgba(201,255,138,.42), rgba(112,231,255,.24));
+    }
+
+    .key.danger {
+      background: linear-gradient(145deg, rgba(255,109,143,.28), rgba(255,255,255,.08));
+    }
+
+    .key.small {
+      min-height: 48px;
+      border-radius: 18px;
+      font-size: 15px;
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      background: rgba(255,255,255,.42);
+      animation: ripple .62s ease-out forwards;
+      mix-blend-mode: screen;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: translate(-50%, -50%) scale(3.4);
+        opacity: 0;
+      }
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .side-card {
+      padding: 16px;
+    }
+
+    .card-title {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: flex-end;
+    }
+
+    .history-list,
+    .formula-list,
+    .memory-list {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 8px;
+      max-height: 330px;
+      overflow: auto;
+      padding-inline-end: 3px;
+    }
+
+    .hist-item,
+    .formula-item,
+    .memory-item {
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 18px;
+      padding: 10px;
+      background: rgba(255,255,255,.075);
+      transition:
+        transform .2s var(--spring),
+        background .2s var(--spring),
+        border-color .2s var(--spring);
+    }
+
+    .hist-item {
+      direction: ltr;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .hist-item:hover,
+    .formula-item:hover,
+    .memory-item:hover {
+      transform: translateX(-2px);
+      background: rgba(255,255,255,.14);
+      border-color: rgba(255,255,255,.26);
+    }
+
+    .hist-exp {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hist-res {
+      margin-top: 3px;
+      color: var(--ok);
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .empty-state {
+      position: relative;
+      z-index: 1;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 12px;
+      line-height: 1.6;
+    }
+
+    .converter-grid,
+    .settings-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 10px;
+    }
+
+    .conv-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 18px;
+      padding: 12px;
+      outline: none;
+      color: var(--text);
+      background: rgba(255,255,255,.10);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+      direction: ltr;
+      text-align: left;
+    }
+
+    select option {
+      background: #11182d;
+      color: white;
+    }
+
+    .conv-result {
+      direction: ltr;
+      text-align: left;
+      min-height: 36px;
+      color: var(--cyan);
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .formula-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .formula-name {
+      font-weight: 850;
+      margin-bottom: 3px;
+    }
+
+    .formula-code {
+      direction: ltr;
+      display: block;
+      color: var(--amber);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 13px;
+    }
+
+    .memory-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .memory-value {
+      font-weight: 900;
+      color: var(--cyan);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 20;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 12px 16px;
+      border-radius: 999px;
+      color: var(--text);
+      background: rgba(10,14,28,.72);
+      border: 1px solid rgba(255,255,255,.22);
+      box-shadow: var(--shadow-deep);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition:
+        opacity .25s var(--spring),
+        transform .25s var(--spring);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .kbd {
+      display: inline-grid;
+      place-items: center;
+      min-width: 22px;
+      padding: 2px 6px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      color: var(--muted);
+      font-size: 11px;
+      direction: ltr;
+    }
+
+    @media (max-width: 940px) {
+      body {
+        place-items: start center;
+      }
+
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .history-list,
+      .formula-list,
+      .memory-list {
+        max-height: 250px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 8px;
+      }
+
+      .calculator-card,
+      .side-card {
+        padding: 12px;
+      }
+
+      .brand h1 {
+        font-size: 15px;
+      }
+
+      .brand p {
+        font-size: 11px;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+      }
+
+      .chip,
+      .mini-btn,
+      .tab {
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .keys {
+        gap: 8px;
+      }
+
+      .sci-keys {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .key {
+        min-height: 54px;
+        border-radius: 19px;
+        font-size: 18px;
+      }
+
+      .key.small {
+        min-height: 45px;
+        font-size: 13px;
+      }
+
+      .screen {
+        min-height: 166px;
+        padding: 14px;
+      }
+
+      .conv-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="orb-field" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <section class="calculator-card glass" id="calcGlass">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-mark">✦</div>
+          <div>
+            <h1>Liquid Glass Calculator</h1>
+            <p>علمية · محوّل وحدات · سجل · PWA</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="chip active" id="angleBtn">DEG</button>
+          <button class="chip active" id="soundBtn">🔊</button>
+          <button class="chip" id="installBtn" hidden>تثبيت</button>
+        </div>
+      </header>
+
+      <section class="screen glass">
+        <div class="status-row">
+          <span class="status-pill">
+            <span class="status-dot"></span>
+            <span id="modeLabel">الوضع القياسي</span>
+          </span>
+          <span id="netLabel">جاهز</span>
+        </div>
+
+        <div
+          id="expr"
+          class="expression"
+          contenteditable="true"
+          spellcheck="false"
+          inputmode="decimal"
+          aria-label="المعادلة"
+        ></div>
+
+        <div id="preview" class="preview">0</div>
+
+        <div class="hint">
+          يدعم: sin cos tan asin acos atan log ln sqrt abs pow factorial π e.
+          اختصارات:
+          <span class="kbd">Enter</span>
+          للحساب،
+          <span class="kbd">Esc</span>
+          للمسح.
+        </div>
+      </section>
+
+      <nav class="tabs">
+        <button class="tab active" data-panel="standard">قياسي</button>
+        <button class="tab" data-panel="scientific">علمي</button>
+        <button class="tab" data-panel="converter">محوّل</button>
+        <button class="tab" data-panel="settings">إعدادات</button>
+      </nav>
+
+      <div id="scientific" class="panel">
+        <div class="keys sci-keys" id="sciKeys"></div>
+      </div>
+
+      <div id="standard" class="panel active">
+        <div class="keys" id="mainKeys"></div>
+      </div>
+
+      <div id="converter" class="panel">
+        <div class="converter-grid">
+          <select id="convType"></select>
+          <input id="convInput" type="number" value="1" step="any" />
+
+          <div class="conv-row">
+            <select id="convFrom"></select>
+            <select id="convTo"></select>
+          </div>
+
+          <div class="conv-result" id="convResult">—</div>
+          <button class="mini-btn" id="useConv">استخدم النتيجة في الحاسبة</button>
+        </div>
+      </div>
+
+      <div id="settings" class="panel">
+        <div class="settings-grid">
+          <label>
+            دقة العرض
+            <select id="precisionSelect">
+              <option value="10">10 أرقام</option>
+              <option value="12">12 رقم</option>
+              <option value="14" selected>14 رقم</option>
+              <option value="16">16 رقم</option>
+            </select>
+          </label>
+
+          <label>
+            حجم الأزرار
+            <input id="densityRange" type="range" min="0.86" max="1.18" step="0.01" value="1" />
+          </label>
+
+          <button class="mini-btn" id="exportData">تصدير السجل والذاكرة</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-stack">
+      <section class="side-card glass">
+        <div class="card-title">
+          <h2>السجل التفاعلي</h2>
+          <div class="card-actions">
+            <button class="mini-btn" id="copyLast">نسخ الأخير</button>
+            <button class="mini-btn" id="clearHistory">مسح</button>
+          </div>
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <section class="side-card glass">
+        <div class="card-title">
+          <h2>لوحة صيغ ذكية</h2>
+          <div class="card-actions">
+            <button class="mini-btn" id="insertPi">π</button>
+            <button class="mini-btn" id="insertE">e</button>
+          </div>
+        </div>
+
+        <div id="formulaList" class="formula-list"></div>
+      </section>
+
+      <section class="side-card glass">
+        <div class="card-title">
+          <h2>ذاكرة الحاسبة</h2>
+          <div class="card-actions">
+            <button class="mini-btn" id="memAdd">M+</button>
+            <button class="mini-btn" id="memClear">MC</button>
+          </div>
+        </div>
+
+        <div id="memoryList" class="memory-list"></div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = selector => document.querySelector(selector);
+      const $$ = selector => Array.from(document.querySelectorAll(selector));
+
+      const exprEl = $("#expr");
+      const previewEl = $("#preview");
+      const toastEl = $("#toast");
+
+      const state = {
+        angleMode: localStorage.getItem("lg_angle") || "DEG",
+        soundOn: localStorage.getItem("lg_sound") !== "off",
+        precision: Number(localStorage.getItem("lg_precision") || 14),
+        history: readJSON("lg_history", []),
+        memory: readJSON("lg_memory", []),
+        lastResult: localStorage.getItem("lg_last") || "0",
+        audioCtx: null,
+        deferredPrompt: null
+      };
+
+      function readJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeJSON(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[char]));
+      }
+
+      function toast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 1700);
+      }
+
+      function getExpr() {
+        return exprEl.textContent.replace(/\s+/g, " ").trim();
+      }
+
+      function setExpr(value) {
+        exprEl.textContent = value;
+        placeCaretEnd();
+        updatePreview();
+      }
+
+      function placeCaretEnd() {
+        exprEl.focus();
+
+        const range = document.createRange();
+        range.selectNodeContents(exprEl);
+        range.collapse(false);
+
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+
+      function insertText(value) {
+        const map = {
+          "×": "*",
+          "÷": "/",
+          "−": "-"
+        };
+
+        value = map[value] || value;
+
+        const selection = window.getSelection();
+
+        if (selection && selection.rangeCount && exprEl.contains(selection.anchorNode)) {
+          const range = selection.getRangeAt(0);
+          range.deleteContents();
+
+          const node = document.createTextNode(value);
+          range.insertNode(node);
+          range.setStartAfter(node);
+          range.collapse(true);
+
+          selection.removeAllRanges();
+          selection.addRange(range);
+        } else {
+          exprEl.textContent += value;
+          placeCaretEnd();
+        }
+
+        updatePreview();
+      }
+
+      function tapSound() {
+        if (!state.soundOn) return;
+
+        try {
+          state.audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+
+          const oscillator = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+
+          oscillator.type = "sine";
+          oscillator.frequency.value = 520;
+
+          gain.gain.setValueAtTime(0.0001, state.audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.035, state.audioCtx.currentTime + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, state.audioCtx.currentTime + 0.055);
+
+          oscillator.connect(gain).connect(state.audioCtx.destination);
+          oscillator.start();
+          oscillator.stop(state.audioCtx.currentTime + 0.06);
+        } catch {
+          /* الصوت اختياري */
+        }
+      }
+
+      function ripple(element, event) {
+        const rect = element.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const span = document.createElement("span");
+
+        span.className = "ripple";
+        span.style.width = size + "px";
+        span.style.height = size + "px";
+        span.style.left = event.clientX - rect.left + "px";
+        span.style.top = event.clientY - rect.top + "px";
+
+        element.appendChild(span);
+
+        setTimeout(() => {
+          span.remove();
+        }, 650);
+      }
+
+      function squish(element) {
+        element.classList.add("squish");
+
+        setTimeout(() => {
+          element.classList.remove("squish");
+        }, 160);
+      }
+
+      function makeKey(config) {
+        const [label, className, action] = config;
+        const button = document.createElement("button");
+
+        button.className = "key " + className;
+        button.textContent = label;
+        button.dataset.action = action;
+
+        button.addEventListener("pointerdown", event => {
+          const rect = button.getBoundingClientRect();
+
+          button.style.setProperty("--x", ((event.clientX - rect.left) / rect.width * 100) + "%");
+          button.style.setProperty("--y", ((event.clientY - rect.top) / rect.height * 100) + "%");
+
+          ripple(button, event);
+          squish(button);
+          tapSound();
+        });
+
+        button.addEventListener("click", () => {
+          handleAction(action);
+        });
+
+        return button;
+      }
+
+      const mainButtons = [
+        ["AC", "danger", "clear"],
+        ["⌫", "danger", "back"],
+        ["%", "op", "insert:%"],
+        ["÷", "op", "insert:/"],
+
+        ["7", "", "insert:7"],
+        ["8", "", "insert:8"],
+        ["9", "", "insert:9"],
+        ["×", "op", "insert:*"],
+
+        ["4", "", "insert:4"],
+        ["5", "", "insert:5"],
+        ["6", "", "insert:6"],
+        ["−", "op", "insert:-"],
+
+        ["1", "", "insert:1"],
+        ["2", "", "insert:2"],
+        ["3", "", "insert:3"],
+        ["+", "op", "insert:+"],
+
+        ["±", "", "negate"],
+        ["0", "", "insert:0"],
+        [".", "", "insert:."],
+        ["=", "equal", "equals"]
+      ];
+
+      const sciButtons = [
+        ["sin", "small op", "insert:sin("],
+        ["cos", "small op", "insert:cos("],
+        ["tan", "small op", "insert:tan("],
+        ["π", "small", "insert:pi"],
+        ["e", "small", "insert:e"],
+
+        ["asin", "small op", "insert:asin("],
+        ["acos", "small op", "insert:acos("],
+        ["atan", "small op", "insert:atan("],
+        ["ln", "small op", "insert:ln("],
+        ["log", "small op", "insert:log("],
+
+        ["√", "small op", "insert:sqrt("],
+        ["x²", "small op", "append:^2"],
+        ["xʸ", "small op", "insert:^"],
+        ["n!", "small op", "append:!"],
+        ["abs", "small op", "insert:abs("],
+
+        ["(", "small op", "insert:("],
+        [")", "small op", "insert:)"],
+        ["pow", "small op", "insert:pow("],
+        [",", "small op", "insert:,"],
+        ["Ans", "small", "insert:Ans"]
+      ];
+
+      mainButtons.forEach(config => {
+        $("#mainKeys").appendChild(makeKey(config));
+      });
+
+      sciButtons.forEach(config => {
+        $("#sciKeys").appendChild(makeKey(config));
+      });
+
+      function handleAction(action) {
+        if (action === "clear") {
+          setExpr("");
+        } else if (action === "back") {
+          setExpr(getExpr().slice(0, -1));
+        } else if (action === "equals") {
+          calculate(true);
+        } else if (action === "negate") {
+          const expression = getExpr();
+          setExpr(expression ? `-(${expression})` : "-");
+        } else if (action.startsWith("insert:")) {
+          insertText(action.slice(7));
+        } else if (action.startsWith("append:")) {
+          insertText(action.slice(7));
+        }
+      }
+
+      const constants = {
+        pi: Math.PI,
+        "π": Math.PI,
+        e: Math.E,
+        tau: Math.PI * 2,
+        phi: (1 + Math.sqrt(5)) / 2,
+        Ans: () => Number(state.lastResult) || 0
+      };
+
+      function toRad(x) {
+        return state.angleMode === "DEG" ? x * Math.PI / 180 : x;
+      }
+
+      function fromRad(x) {
+        return state.angleMode === "DEG" ? x * 180 / Math.PI : x;
+      }
+
+      function factorial(n) {
+        if (n < 0 || Math.floor(n) !== n) {
+          throw Error("المضروب يحتاج عدداً صحيحاً غير سالب");
+        }
+
+        if (n > 170) {
+          throw Error("المضروب كبير جداً");
+        }
+
+        let result = 1;
+
+        for (let i = 2; i <= n; i++) {
+          result *= i;
+        }
+
+        return result;
+      }
+
+      const funcs = {
+        sin: x => Math.sin(toRad(x)),
+        cos: x => Math.cos(toRad(x)),
+        tan: x => Math.tan(toRad(x)),
+
+        asin: x => fromRad(Math.asin(x)),
+        acos: x => fromRad(Math.acos(x)),
+        atan: x => fromRad(Math.atan(x)),
+
+        ln: Math.log,
+        log: Math.log10,
+        sqrt: Math.sqrt,
+        cbrt: Math.cbrt,
+        abs: Math.abs,
+        exp: Math.exp,
+        pow: Math.pow,
+
+        min: Math.min,
+        max: Math.max,
+        round: Math.round,
+        floor: Math.floor,
+        ceil: Math.ceil
+      };
+
+      const ops = {
+        "+": {
+          p: 1,
+          a: "L",
+          f: (a, b) => a + b
+        },
+
+        "-": {
+          p: 1,
+          a: "L",
+          f: (a, b) => a - b
+        },
+
+        "*": {
+          p: 2,
+          a: "L",
+          f: (a, b) => a * b
+        },
+
+        "/": {
+          p: 2,
+          a: "L",
+          f: (a, b) => {
+            if (b === 0) {
+              throw Error("قسمة على صفر");
+            }
+
+            return a / b;
+          }
+        },
+
+        "^": {
+          p: 4,
+          a: "R",
+          f: (a, b) => Math.pow(a, b)
+        },
+
+        "!": {
+          p: 5,
+          a: "R",
+          post: true,
+          f: factorial
+        },
+
+        "u-": {
+          p: 3,
+          a: "R",
+          unary: true,
+          f: a => -a
+        },
+
+        "u+": {
+          p: 3,
+          a: "R",
+          unary: true,
+          f: a => a
+        }
+      };
+
+      function normalizeExpression(source) {
+        return source
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/")
+          .replace(/−/g, "-")
+          .replace(/π/g, "pi")
+          .replace(/\s+/g, " ");
+      }
+
+      function tokenize(source) {
+        source = normalizeExpression(source);
+
+        const tokens = [];
+        let i = 0;
+
+        while (i < source.length) {
+          const char = source[i];
+
+          if (/\s/.test(char)) {
+            i++;
+            continue;
+          }
+
+          if (/[0-9.]/.test(char)) {
+            let j = i;
+            let dots = 0;
+
+            while (j < source.length && /[0-9.]/.test(source[j])) {
+              if (source[j] === ".") {
+                dots++;
+              }
+
+              j++;
+            }
+
+            if (dots > 1) {
+              throw Error("رقم غير صالح");
+            }
+
+            const number = Number(source.slice(i, j));
+
+            if (!Number.isFinite(number)) {
+              throw Error("رقم غير صالح");
+            }
+
+            tokens.push({
+              type: "num",
+              value: number
+            });
+
+            i = j;
+            continue;
+          }
+
+          if (/[a-zA-Zπ]/.test(char)) {
+            let j = i;
+
+            while (j < source.length && /[a-zA-Zπ0-9]/.test(source[j])) {
+              j++;
+            }
+
+            const name = source.slice(i, j);
+
+            if (constants[name] !== undefined) {
+              const value = typeof constants[name] === "function"
+                ? constants[name]()
+                : constants[name];
+
+              tokens.push({
+                type: "num",
+                value
+              });
+            } else if (funcs[name]) {
+              tokens.push({
+                type: "func",
+                value: name
+              });
+            } else {
+              throw Error("دالة أو ثابت غير معروف: " + name);
+            }
+
+            i = j;
+            continue;
+          }
+
+          if ("+-*/^!(),".includes(char)) {
+            const type =
+              char === "," ? "comma" :
+              char === "(" ? "lp" :
+              char === ")" ? "rp" :
+              "op";
+
+            tokens.push({
+              type,
+              value: char
+            });
+
+            i++;
+            continue;
+          }
+
+          throw Error("رمز غير مدعوم: " + char);
+        }
+
+        return tokens;
+      }
+
+      function toRPN(tokens) {
+        const output = [];
+        const stack = [];
+        let previous = null;
+
+        for (const token of tokens) {
+          if (token.type === "num") {
+            output.push(token);
+          } else if (token.type === "func") {
+            stack.push(token);
+          } else if (token.type === "comma") {
+            while (stack.length && stack.at(-1).type !== "lp") {
+              output.push(stack.pop());
+            }
+
+            if (!stack.length) {
+              throw Error("فاصلة في غير مكانها");
+            }
+          } else if (token.type === "op") {
+            let op = token.value;
+
+            const unary =
+              (op === "+" || op === "-") &&
+              (!previous || previous.type === "op" || previous.type === "lp" || previous.type === "comma");
+
+            if (unary) {
+              op = "u" + op;
+            }
+
+            if (op === "!" && (!previous || (previous.type !== "num" && previous.type !== "rp"))) {
+              throw Error("علامة المضروب في غير مكانها");
+            }
+
+            const current = ops[op];
+
+            if (!current) {
+              throw Error("عملية غير معروفة");
+            }
+
+            while (stack.length) {
+              const top = stack.at(-1);
+
+              if (top.type === "func") {
+                output.push(stack.pop());
+                continue;
+              }
+
+              if (top.type !== "op") {
+                break;
+              }
+
+              const other = ops[top.value];
+
+              if (
+                (current.a === "L" && current.p <= other.p) ||
+                (current.a === "R" && current.p < other.p)
+              ) {
+                output.push(stack.pop());
+              } else {
+                break;
+              }
+            }
+
+            stack.push({
+              type: "op",
+              value: op
+            });
+          } else if (token.type === "lp") {
+            stack.push(token);
+          } else if (token.type === "rp") {
+            while (stack.length && stack.at(-1).type !== "lp") {
+              output.push(stack.pop());
+            }
+
+            if (!stack.length) {
+              throw Error("قوس غير مغلق");
+            }
+
+            stack.pop();
+
+            if (stack.length && stack.at(-1).type === "func") {
+              output.push(stack.pop());
+            }
+          }
+
+          previous = token;
+        }
+
+        while (stack.length) {
+          const token = stack.pop();
+
+          if (token.type === "lp" || token.type === "rp") {
+            throw Error("الأقواس غير متوازنة");
+          }
+
+          output.push(token);
+        }
+
+        return output;
+      }
+
+      function evalRPN(rpn) {
+        const stack = [];
+
+        for (const token of rpn) {
+          if (token.type === "num") {
+            stack.push(token.value);
+          } else if (token.type === "func") {
+            const fn = funcs[token.value];
+            const arity = fn.length || 1;
+
+            if (stack.length < arity) {
+              throw Error("وسائط ناقصة للدالة " + token.value);
+            }
+
+            const args = stack.splice(stack.length - arity, arity);
+            const result = fn(...args);
+
+            if (!Number.isFinite(result)) {
+              throw Error("نتيجة رياضية غير صالحة");
+            }
+
+            stack.push(result);
+          } else if (token.type === "op") {
+            const op = ops[token.value];
+
+            if (op.unary || op.post) {
+              if (stack.length < 1) {
+                throw Error("وسيط ناقص");
+              }
+
+              stack.push(op.f(stack.pop()));
+            } else {
+              if (stack.length < 2) {
+                throw Error("عملية ناقصة");
+              }
+
+              const b = stack.pop();
+              const a = stack.pop();
+
+              stack.push(op.f(a, b));
+            }
+          }
+        }
+
+        if (stack.length !== 1) {
+          throw Error("تحقق من صيغة المعادلة");
+        }
+
+        if (!Number.isFinite(stack[0])) {
+          throw Error("نتيجة غير منتهية");
+        }
+
+        return stack[0];
+      }
+
+      function evaluate(source) {
+        if (!source) {
+          return 0;
+        }
+
+        source = source.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+
+        return evalRPN(toRPN(tokenize(source)));
+      }
+
+      function formatNumber(number) {
+        if (Object.is(number, -0)) {
+          number = 0;
+        }
+
+        const abs = Math.abs(number);
+
+        if (abs !== 0 && (abs >= 1e12 || abs < 1e-8)) {
+          return number
+            .toExponential(Math.max(6, state.precision - 4))
+            .replace(/\.?0+e/, "e");
+        }
+
+        return Number(number.toPrecision(state.precision)).toString();
+      }
+
+      function updatePreview() {
+        const source = getExpr();
+
+        previewEl.classList.remove("error");
+
+        if (!source) {
+          previewEl.textContent = "0";
+          return;
+        }
+
+        try {
+          const result = evaluate(source);
+          previewEl.textContent = "= " + formatNumber(result);
+        } catch (error) {
+          previewEl.textContent = error.message || "خطأ رياضي";
+          previewEl.classList.add("error");
+        }
+      }
+
+      function calculate(commit = false) {
+        const source = getExpr();
+
+        try {
+          const result = evaluate(source);
+
+          state.lastResult = formatNumber(result);
+          localStorage.setItem("lg_last", state.lastResult);
+
+          previewEl.classList.remove("error");
+          previewEl.textContent = "= " + state.lastResult;
+
+          if (commit && source) {
+            state.history.unshift({
+              expr: source,
+              result: state.lastResult,
+              time: Date.now()
+            });
+
+            state.history = state.history.slice(0, 100);
+            writeJSON("lg_history", state.history);
+
+            renderHistory();
+            setExpr(state.lastResult);
+            toast("تم حفظ النتيجة في السجل");
+          }
+
+          return result;
+        } catch (error) {
+          previewEl.classList.add("error");
+          previewEl.textContent = error.message || "خطأ رياضي";
+
+          if (commit) {
+            toast(previewEl.textContent);
+          }
+        }
+      }
+
+      exprEl.addEventListener("input", updatePreview);
+
+      exprEl.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          calculate(true);
+        }
+
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setExpr("");
+        }
+      });
+
+      $$(".tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          $$(".tab").forEach(item => item.classList.remove("active"));
+          $$(".panel").forEach(panel => panel.classList.remove("active"));
+
+          tab.classList.add("active");
+          $("#" + tab.dataset.panel).classList.add("active");
+
+          const labels = {
+            standard: "الوضع القياسي",
+            scientific: "الوضع العلمي",
+            converter: "محوّل الوحدات",
+            settings: "الإعدادات"
+          };
+
+          $("#modeLabel").textContent = labels[tab.dataset.panel] || "الحاسبة";
+          tapSound();
+        });
+      });
+
+      $("#angleBtn").textContent = state.angleMode;
+
+      $("#angleBtn").addEventListener("click", () => {
+        state.angleMode = state.angleMode === "DEG" ? "RAD" : "DEG";
+        localStorage.setItem("lg_angle", state.angleMode);
+        $("#angleBtn").textContent = state.angleMode;
+
+        updatePreview();
+        toast("الزوايا: " + state.angleMode);
+      });
+
+      $("#soundBtn").classList.toggle("active", state.soundOn);
+      $("#soundBtn").textContent = state.soundOn ? "🔊" : "🔇";
+
+      $("#soundBtn").addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        localStorage.setItem("lg_sound", state.soundOn ? "on" : "off");
+
+        $("#soundBtn").classList.toggle("active", state.soundOn);
+        $("#soundBtn").textContent = state.soundOn ? "🔊" : "🔇";
+
+        toast(state.soundOn ? "صوت اللمس مفعّل" : "تم كتم الصوت");
+      });
+
+      function renderHistory() {
+        const list = $("#historyList");
+        list.innerHTML = "";
+
+        if (!state.history.length) {
+          list.innerHTML = '<div class="empty-state">لا توجد عمليات بعد. اضغط = لحفظ أول نتيجة.</div>';
+          return;
+        }
+
+        state.history.forEach(item => {
+          const row = document.createElement("div");
+
+          row.className = "hist-item";
+          row.tabIndex = 0;
+          row.innerHTML = `
+            <div class="hist-exp">${escapeHtml(item.expr)}</div>
+            <div class="hist-res">= ${escapeHtml(item.result)}</div>
+          `;
+
+          row.title = "انقر للاستدعاء، انقر مزدوجاً للنسخ";
+
+          row.addEventListener("click", () => {
+            setExpr(item.expr);
+            toast("تم استدعاء المعادلة");
+          });
+
+          row.addEventListener("dblclick", () => {
+            copyText(item.result);
+          });
+
+          list.appendChild(row);
+        });
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast("تم النسخ");
+        } catch {
+          toast("تعذر النسخ على هذا المتصفح");
+        }
+      }
+
+      $("#clearHistory").addEventListener("click", () => {
+        state.history = [];
+        localStorage.removeItem("lg_history");
+
+        renderHistory();
+        toast("تم مسح السجل");
+      });
+
+      $("#copyLast").addEventListener("click", () => {
+        copyText(state.history[0]?.result || state.lastResult);
+      });
+
+      const formulas = [
+        ["مساحة دائرة", "pi*r^2"],
+        ["محيط دائرة", "2*pi*r"],
+        ["فيثاغورس", "sqrt(a^2+b^2)"],
+        ["نسبة مئوية", "part/whole*100"],
+        ["متوسط", "(a+b+c)/3"],
+        ["فائدة بسيطة", "P*r*t"],
+        ["جذر تربيعي", "sqrt(144)"],
+        ["لوغاريتم", "log(1000)"],
+        ["مثلثيات DEG", "sin(30)"],
+        ["تحويل فهرنهايت", "(C*9/5)+32"],
+        ["تحويل مئوية", "(F-32)*5/9"],
+        ["مساحة مثلث", "base*height/2"],
+        ["حجم كرة", "4/3*pi*r^3"],
+        ["سرعة", "distance/time"],
+        ["كثافة", "mass/volume"],
+        ["خصم", "price*(1-discount/100)"],
+        ["ضريبة", "price*(1+tax/100)"],
+        ["مركبة سنوية", "P*(1+r)^t"]
+      ];
+
+      function renderFormulas() {
+        const list = $("#formulaList");
+        list.innerHTML = "";
+
+        formulas.forEach(([name, code]) => {
+          const row = document.createElement("div");
+
+          row.className = "formula-item";
+          row.innerHTML = `
+            <div>
+              <div class="formula-name">${escapeHtml(name)}</div>
+              <code class="formula-code">${escapeHtml(code)}</code>
+            </div>
+          `;
+
+          const button = document.createElement("button");
+          button.className = "mini-btn";
+          button.textContent = "إدراج";
+
+          button.addEventListener("click", () => {
+            setExpr(code);
+            toast("عدّل الرموز حسب حاجتك");
+          });
+
+          row.appendChild(button);
+          list.appendChild(row);
+        });
+      }
+
+      $("#insertPi").addEventListener("click", () => {
+        insertText("pi");
+      });
+
+      $("#insertE").addEventListener("click", () => {
+        insertText("e");
+      });
+
+      function renderMemory() {
+        const list = $("#memoryList");
+        list.innerHTML = "";
+
+        if (!state.memory.length) {
+          list.innerHTML = '<div class="empty-state">اضغط M+ لحفظ النتيجة الحالية في الذاكرة.</div>';
+          return;
+        }
+
+        state.memory.forEach((value, index) => {
+          const row = document.createElement("div");
+
+          row.className = "memory-item";
+          row.innerHTML = `
+            <span>M${index + 1}</span>
+            <span class="memory-value">${escapeHtml(value)}</span>
+          `;
+
+          const use = document.createElement("button");
+          use.className = "mini-btn";
+          use.textContent = "استخدام";
+
+          use.addEventListener("click", () => {
+            insertText(value);
+          });
+
+          const del = document.createElement("button");
+          del.className = "mini-btn";
+          del.textContent = "حذف";
+
+          del.addEventListener("click", () => {
+            state.memory.splice(index, 1);
+            writeJSON("lg_memory", state.memory);
+            renderMemory();
+          });
+
+          row.appendChild(use);
+          row.appendChild(del);
+          list.appendChild(row);
+        });
+      }
+
+      $("#memAdd").addEventListener("click", () => {
+        const value = previewEl.textContent.replace(/^=\s*/, "");
+
+        if (previewEl.classList.contains("error")) {
+          toast("لا يمكن حفظ نتيجة خاطئة");
+          return;
+        }
+
+        state.memory.unshift(value || state.lastResult);
+        state.memory = state.memory.slice(0, 30);
+
+        writeJSON("lg_memory", state.memory);
+        renderMemory();
+        toast("تم الحفظ في الذاكرة");
+      });
+
+      $("#memClear").addEventListener("click", () => {
+        state.memory = [];
+        writeJSON("lg_memory", state.memory);
+        renderMemory();
+        toast("تم مسح الذاكرة");
+      });
+
+      const unitData = {
+        length: {
+          label: "الطول",
+          units: {
+            m: 1,
+            km: 1000,
+            cm: 0.01,
+            mm: 0.001,
+            mi: 1609.344,
+            yd: 0.9144,
+            ft: 0.3048,
+            in: 0.0254
+          }
+        },
+
+        weight: {
+          label: "الوزن/الكتلة",
+          units: {
+            kg: 1,
+            g: 0.001,
+            mg: 0.000001,
+            lb: 0.45359237,
+            oz: 0.028349523125,
+            ton: 1000
+          }
+        },
+
+        speed: {
+          label: "السرعة",
+          units: {
+            "m/s": 1,
+            "km/h": 1 / 3.6,
+            mph: 0.44704,
+            knot: 0.514444
+          }
+        },
+
+        temp: {
+          label: "درجات الحرارة",
+          special: true,
+          units: {
+            C: "C",
+            F: "F",
+            K: "K"
+          }
+        },
+
+        area: {
+          label: "المساحة",
+          units: {
+            "m²": 1,
+            "km²": 1000000,
+            "cm²": 0.0001,
+            hectare: 10000,
+            acre: 4046.8564224,
+            "ft²": 0.09290304
+          }
+        },
+
+        volume: {
+          label: "الحجم",
+          units: {
+            L: 1,
+            mL: 0.001,
+            "m³": 1000,
+            gallon: 3.785411784,
+            quart: 0.946352946,
+            cup: 0.2365882365
+          }
+        },
+
+        data: {
+          label: "البيانات",
+          units: {
+            byte: 1,
+            KB: 1024,
+            MB: 1024 ** 2,
+            GB: 1024 ** 3,
+            TB: 1024 ** 4,
+            bit: 0.125
+          }
+        },
+
+        ratio: {
+          label: "النسب والعملات",
+          units: {
+            percent: 0.01,
+            ratio: 1,
+            ppm: 0.000001,
+            currency: 1
+          }
+        }
+      };
+
+      const convType = $("#convType");
+      const convFrom = $("#convFrom");
+      const convTo = $("#convTo");
+      const convInput = $("#convInput");
+
+      Object.entries(unitData).forEach(([key, value]) => {
+        convType.add(new Option(value.label, key));
+      });
+
+      function fillUnits() {
+        const data = unitData[convType.value];
+
+        convFrom.innerHTML = "";
+        convTo.innerHTML = "";
+
+        Object.keys(data.units).forEach(unit => {
+          convFrom.add(new Option(unit, unit));
+          convTo.add(new Option(unit, unit));
+        });
+
+        convTo.selectedIndex = Math.min(1, convTo.options.length - 1);
+        convert();
+      }
+
+      function convert() {
+        const value = Number(convInput.value);
+        const data = unitData[convType.value];
+        const from = convFrom.value;
+        const to = convTo.value;
+
+        if (!Number.isFinite(value)) {
+          $("#convResult").textContent = "أدخل قيمة صحيحة";
+          return null;
+        }
+
+        let result;
+
+        if (data.special) {
+          const kelvin =
+            from === "C" ? value + 273.15 :
+            from === "F" ? (value - 32) * 5 / 9 + 273.15 :
+            value;
+
+          result =
+            to === "C" ? kelvin - 273.15 :
+            to === "F" ? (kelvin - 273.15) * 9 / 5 + 32 :
+            kelvin;
+        } else {
+          result = value * data.units[from] / data.units[to];
+        }
+
+        $("#convResult").textContent = `${formatNumber(result)} ${to}`;
+
+        return result;
+      }
+
+      convType.addEventListener("change", fillUnits);
+
+      [convInput, convFrom, convTo].forEach(element => {
+        element.addEventListener("input", convert);
+      });
+
+      $("#useConv").addEventListener("click", () => {
+        const result = convert();
+
+        if (result !== null) {
+          setExpr(formatNumber(result));
+          toast("تم نقل النتيجة للحاسبة");
+        }
+      });
+
+      $("#precisionSelect").value = String(state.precision);
+
+      $("#precisionSelect").addEventListener("change", event => {
+        state.precision = Number(event.target.value);
+        localStorage.setItem("lg_precision", String(state.precision));
+
+        updatePreview();
+        convert();
+        toast("تم تحديث دقة العرض");
+      });
+
+      $("#densityRange").addEventListener("input", event => {
+        const value = Number(event.target.value);
+        document.documentElement.style.setProperty("--key-height", 60 * value + "px");
+        localStorage.setItem("lg_density", String(value));
+      });
+
+      const savedDensity = Number(localStorage.getItem("lg_density") || 1);
+      $("#densityRange").value = String(savedDensity);
+      document.documentElement.style.setProperty("--key-height", 60 * savedDensity + "px");
+
+      $("#exportData").addEventListener("click", () => {
+        const data = {
+          history: state.history,
+          memory: state.memory,
+          angle: state.angleMode,
+          precision: state.precision,
+          exportedAt: new Date().toISOString()
+        };
+
+        copyText(JSON.stringify(data, null, 2));
+      });
+
+      document.addEventListener("pointermove", event => {
+        document.documentElement.style.setProperty("--mx", event.clientX + "px");
+        document.documentElement.style.setProperty("--my", event.clientY + "px");
+
+        const glass = $("#calcGlass");
+        const rect = glass.getBoundingClientRect();
+
+        glass.style.setProperty("--local-x", ((event.clientX - rect.left) / rect.width * 100) + "%");
+        glass.style.setProperty("--local-y", ((event.clientY - rect.top) / rect.height * 100) + "%");
+      }, { passive: true });
+
+      function updateNetworkLabel() {
+        $("#netLabel").textContent = navigator.onLine
+          ? "متصل · جاهز للأوفلاين"
+          : "أوفلاين";
+      }
+
+      addEventListener("online", updateNetworkLabel);
+      addEventListener("offline", updateNetworkLabel);
+
+      addEventListener("beforeinstallprompt", event => {
+        event.preventDefault();
+        state.deferredPrompt = event;
+        $("#installBtn").hidden = false;
+      });
+
+      $("#installBtn").addEventListener("click", async () => {
+        if (state.deferredPrompt) {
+          state.deferredPrompt.prompt();
+          state.deferredPrompt = null;
+          $("#installBtn").hidden = true;
+        }
+      });
+
+      function setupEmbeddedPWA() {
+        const iconSvg = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#70e7ff"/>
+                <stop offset=".5" stop-color="#b59cff"/>
+                <stop offset="1" stop-color="#ff8bd8"/>
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="116" fill="#070a14"/>
+            <rect x="78" y="66" width="356" height="380" rx="84" fill="url(#g)" opacity=".38"/>
+            <rect x="112" y="108" width="288" height="92" rx="32" fill="#06111c" opacity=".55"/>
+            <g fill="white" opacity=".86">
+              <rect x="122" y="238" width="72" height="62" rx="22"/>
+              <rect x="220" y="238" width="72" height="62" rx="22"/>
+              <rect x="318" y="238" width="72" height="62" rx="22"/>
+              <rect x="122" y="326" width="72" height="62" rx="22"/>
+              <rect x="220" y="326" width="72" height="62" rx="22"/>
+              <rect x="318" y="326" width="72" height="62" rx="22" fill="#c9ff8a"/>
+            </g>
+          </svg>
+        `;
+
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+
+        const manifest = {
+          name: "Liquid Glass Calculator Pro",
+          short_name: "GlassCalc",
+          description: "آلة حاسبة علمية ومحول وحدات بتصميم زجاجي سائل.",
+          start_url: location.href.split("#")[0],
+          scope: "./",
+          display: "standalone",
+          background_color: "#070a14",
+          theme_color: "#0b1020",
+          dir: "rtl",
+          lang: "ar",
+          icons: [
+            {
+              src: iconUrl,
+              sizes: "any",
+              type: "image/svg+xml",
+              purpose: "any maskable"
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], {
+          type: "application/manifest+json"
+        });
+
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(link);
+
+        if ("serviceWorker" in navigator && location.protocol !== "file:") {
+          const swCode = `
+            const CACHE = "liquid-glass-single-file-v1";
+
+            self.addEventListener("install", event => {
+              event.waitUntil(
+                caches.open(CACHE)
+                  .then(cache => cache.addAll(["./"]))
+                  .then(() => self.skipWaiting())
+              );
+            });
+
+            self.addEventListener("activate", event => {
+              event.waitUntil(
+                caches.keys()
+                  .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+                  .then(() => self.clients.claim())
+              );
+            });
+
+            self.addEventListener("fetch", event => {
+              if (event.request.method !== "GET") return;
+
+              event.respondWith(
+                caches.match(event.request).then(cached => {
+                  return cached || fetch(event.request).then(response => {
+                    const copy = response.clone();
+
+                    caches.open(CACHE)
+                      .then(cache => cache.put(event.request, copy))
+                      .catch(() => {});
+
+                    return response;
+                  }).catch(() => caches.match("./"));
+                })
+              );
+            });
+          `;
+
+          const swBlob = new Blob([swCode], {
+            type: "text/javascript"
+          });
+
+          const swUrl = URL.createObjectURL(swBlob);
+
+          navigator.serviceWorker.register(swUrl).catch(() => {
+            /*
+              بعض المتصفحات تمنع تسجيل Service Worker من Blob.
+              لو أردت دعماً مضموناً 100%، انقل نفس كود swCode إلى ملف sw.js بجانب index.html.
+            */
+          });
+        }
+      }
+
+      function boot() {
+        renderHistory();
+        renderFormulas();
+        renderMemory();
+        fillUnits();
+        updateNetworkLabel();
+        setupEmbeddedPWA();
+        updatePreview();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
